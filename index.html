@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ব্যাংক অ্যাকাউন্ট তথ্য</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Tiro+Bangla&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0f1117;
+    color: #e2e8f0;
+    font-family: 'Tiro Bangla', serif;
+    min-height: 100vh;
+    padding: 40px 20px;
+    background-image: radial-gradient(ellipse at 20% 20%, #1a2744 0%, transparent 50%),
+                      radial-gradient(ellipse at 80% 80%, #1a1a2e 0%, transparent 50%);
+  }
+
+  .container { max-width: 900px; margin: 0 auto; }
+
+  h1 {
+    text-align: center;
+    font-size: 1.6rem;
+    letter-spacing: 0.05em;
+    color: #94a3c8;
+    margin-bottom: 8px;
+    font-weight: 400;
+  }
+
+  .subtitle {
+    text-align: center;
+    font-size: 0.75rem;
+    font-family: 'JetBrains Mono', monospace;
+    color: #475569;
+    margin-bottom: 36px;
+    letter-spacing: 0.1em;
+  }
+
+  .section { margin-bottom: 32px; }
+
+  .section-title {
+    font-size: 0.7rem;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #3b82f6;
+    border-left: 3px solid #3b82f6;
+    padding-left: 10px;
+    margin-bottom: 12px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 10px;
+    overflow: hidden;
+    font-size: 0.88rem;
+  }
+
+  thead tr { background: #1e2536; }
+
+  thead th {
+    padding: 12px 16px;
+    text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: #64748b;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  tbody tr {
+    background: #131720;
+    border-bottom: 1px solid #1e2536;
+    transition: background 0.15s;
+  }
+
+  tbody tr:hover { background: #1a2035; }
+
+  tbody td {
+    padding: 13px 16px;
+    vertical-align: middle;
+  }
+
+  .bank-name { font-weight: 600; color: #cbd5e1; white-space: nowrap; }
+
+  .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    color: #60a5fa;
+    letter-spacing: 0.05em;
+  }
+
+  .num-card { color: #c084fc; }
+  .num-cred { color: #34d399; }
+
+  .note {
+    font-size: 0.78rem;
+    color: #f59e0b;
+    background: #1f1a0d;
+    border: 1px solid #78350f44;
+    border-radius: 4px;
+    padding: 2px 8px;
+    display: inline-block;
+  }
+
+  .note.plain {
+    color: #86efac;
+    background: #0d1f14;
+    border-color: #16532444;
+  }
+
+  .dutch-row td:first-child { color: #f97316 !important; font-weight: 600; }
+
+  .cw {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cbtn {
+    background: #1e2a3a;
+    border: 1px solid #2d3f55;
+    color: #4a90d9;
+    border-radius: 5px;
+    padding: 3px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .cbtn:hover {
+    background: #243447;
+    border-color: #4a90d9;
+    color: #7ab8f5;
+  }
+
+  .cbtn.ok {
+    background: #0d2218;
+    border-color: #22c55e;
+    color: #22c55e;
+  }
+
+  /* Toast notification */
+  #toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #1e3a28;
+    border: 1px solid #22c55e;
+    color: #22c55e;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    padding: 8px 20px;
+    border-radius: 6px;
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+    z-index: 9999;
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .footer {
+    text-align: center;
+    margin-top: 40px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: #334155;
+    letter-spacing: 0.1em;
+  }
+</style>
+</head>
+<body>
+<div id="toast">✓ Copied!</div>
+<div class="container">
+
+  <h1>&#127974; ব্যাংক অ্যাকাউন্ট তথ্য</h1>
+  <p class="subtitle">PERSONAL BANKING RECORDS</p>
+
+  <!-- ACCOUNTS -->
+  <div class="section">
+    <div class="section-title">অ্যাকাউন্ট নম্বর</div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>ব্যাংক</th>
+          <th>অ্যাকাউন্ট নম্বর</th>
+          <th>নোট</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>০১</td>
+          <td class="bank-name">Trust Bank</td>
+          <td>
+            <span class="cw">
+              <span class="num" id="v-1">00850466000236</span>
+              <button class="cbtn" onclick="cp(this,'v-1')">copy</button>
+            </span>
+          </td>
+          <td><span class="note">পেঁচানো</span></td>
+        </tr>
+        <tr>
+          <td>০২</td>
+          <td class="bank-name">Midland Bank</td>
+          <td>
+            <span class="cw">
+              <span class="num" id="v-2">0032-1360000652</span>
+              <button class="cbtn" onclick="cp(this,'v-2')">copy</button>
+            </span>
+          </td>
+          <td><span class="note">পেঁচানো</span></td>
+        </tr>
+        <tr>
+          <td>০৩</td>
+          <td class="bank-name">Prime Bank</td>
+          <td>
+            <span class="cw">
+              <span class="num" id="v-3">2189214011114</span>
+              <button class="cbtn" onclick="cp(this,'v-3')">copy</button>
+            </span>
+          </td>
+          <td><span class="note">পেঁচানো</span></td>
+        </tr>
+        <tr>
+          <td>০৪</td>
+          <td class="bank-name">Brac Bank</td>
+          <td>
+            <span class="cw">
+              <span class="num" id="v-4">1060131620001</span>
+              <button class="cbtn" onclick="cp(this,'v-4')">copy</button>
+            </span>
+          </td>
+          <td><span class="note plain">বাংলা</span></td>
+        </tr>
+        <tr>
+          <td>০৫</td>
+          <td class="bank-name">NRBC Bank</td>
+          <td>
+            <span class="cw">
+              <span class="num" id="v-5">502231400000131</span>
+              <button class="cbtn" onclick="cp(this,'v-5')">copy</button>
+            </span>
+          </td>
+          <td><span class="note">পেঁচানো</span></td>
+        </tr>
+        <tr>
+          <td>০৬</td>
+          <td class="bank-name">Prime Now</td>
+          <td>
+            <span class="cw">
+              <span class="num" id="v-6">2901225001441</span>
+              <button class="cbtn" onclick="cp(this,'v-6')">copy</button>
+            </span>
+          </td>
+          <td>—</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- DUTCH-BANGLA -->
+  <div class="section">
+    <div class="section-title">Dutch-Bangla Bank</div>
+    <table>
+      <thead>
+        <tr>
+          <th>ব্যাংক</th>
+          <th>অ্যাকাউন্ট নম্বর</th>
+          <th>নোট</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="dutch-row">
+          <td>Dutch-Bangla Bank (real)</td>
+          <td>
+            <span class="cw">
+              <span class="num" id="v-7">1697348733656</span>
+              <button class="cbtn" onclick="cp(this,'v-7')">copy</button>
+            </span>
+          </td>
+          <td><span class="note">পেঁচানো</span></td>
+        </tr>
+        <tr class="dutch-row">
+          <td>Dutch-Bangla Bank (old)</td>
+          <td>
+            <span class="cw">
+              <span class="num" id="v-12">7017336440833</span>
+              <button class="cbtn" onclick="cp(this,'v-12')">copy</button>
+            </span>
+          </td>
+          <td><span class="note plain">বাংলা</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- CARDS -->
+  <div class="section">
+    <div class="section-title">কার্ড নম্বর</div>
+    <table>
+      <thead>
+        <tr>
+          <th>ব্যাংক</th>
+          <th>কার্ড নম্বর</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="bank-name">NRBC Card</td>
+          <td>
+            <span class="cw">
+              <span class="num num-card" id="v-8">4531 4310 1195 3228</span>
+              <button class="cbtn" onclick="cp(this,'v-8')">copy</button>
+            </span>
+          </td>
+        </tr>
+        <tr>
+          <td class="bank-name">Prime Bank Card</td>
+          <td>
+            <span class="cw">
+              <span class="num num-card" id="v-9">5155 8503 1318 2230</span>
+              <button class="cbtn" onclick="cp(this,'v-9')">copy</button>
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- CREDENTIALS -->
+  <div class="section">
+    <div class="section-title">লগইন তথ্য — Prime Now</div>
+    <table>
+      <thead>
+        <tr>
+          <th>সেবা</th>
+          <th>ব্যবহারকারী</th>
+          <th>পাসওয়ার্ড</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="bank-name">Prime Now</td>
+          <td>
+            <span class="cw">
+              <span class="num num-cred" id="v-10">2681118</span>
+              <button class="cbtn" onclick="cp(this,'v-10')">copy</button>
+            </span>
+          </td>
+          <td>
+            <span class="cw">
+              <span class="num num-cred" id="v-11">9</span>
+              <button class="cbtn" onclick="cp(this,'v-11')">copy</button>
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer">&#9888; &nbsp; CONFIDENTIAL — KEEP SECURE &nbsp; &#9888;</div>
+</div>
+
+<script>
+var toastTimer;
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() { t.classList.remove('show'); }, 1800);
+}
+
+function cp(btn, spanId) {
+  var el = document.getElementById(spanId);
+  if (!el) return;
+  var text = el.textContent.trim();
+
+  // Method 1: modern clipboard API
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(function() {
+      done(btn, text);
+    }).catch(function() {
+      fallbackCopy(btn, text);
+    });
+  } else {
+    fallbackCopy(btn, text);
+  }
+}
+
+function fallbackCopy(btn, text) {
+  // Method 2: textarea + execCommand
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  ta.setSelectionRange(0, 99999); // mobile support
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+  if (ok) {
+    done(btn, text);
+  } else {
+    // Method 3: prompt fallback
+    window.prompt('নিচের টেক্সটটি কপি করুন (Ctrl+C):', text);
+  }
+}
+
+function done(btn, text) {
+  var orig = btn.textContent;
+  btn.textContent = '✓ done';
+  btn.classList.add('ok');
+  showToast('✓ Copied: ' + text);
+  setTimeout(function() {
+    btn.textContent = orig;
+    btn.classList.remove('ok');
+  }, 1800);
+}
+</script>
+</body>
+</html>
